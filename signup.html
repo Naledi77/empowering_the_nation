@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sign Up — Empowering the Nation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container" role="main" aria-label="Signup page">
+    <header class="header">
+      <div class="logo"><img src="/mnt/data/1000101805.jpg" alt="logo"></div>
+      <div>
+        <div class="site-title">Empowering the Nation</div>
+        <div class="site-sub">Sign up to book courses</div>
+      </div>
+
+      <nav class="topnav" aria-label="main nav">
+        <a href="index.html">Home</a>
+        <a href="six-months.html">6-months</a>
+        <a href="six-weeks.html">6-weeks</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <a class="btn ghost" href="index.html" style="display:inline-block;margin-bottom:8px">&larr; Back</a>
+      <h1>Create an account</h1>
+      <p class="lead">Register so we can contact you about course bookings or confirmations.</p>
+
+      <form id="signupForm" novalidate>
+        <label for="fullname">Full name</label>
+        <input id="fullname" name="fullname" type="text" placeholder="Your full name" required>
+
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" required>
+
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" placeholder="+27 82 555 0000" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="Choose a password" required>
+
+        <label for="confirm">Confirm password</label>
+        <input id="confirm" name="confirm" type="password" placeholder="Re-type password" required>
+
+        <div class="form-note">We will not share your details. This demo stores nothing — replace with your backend to save users.</div>
+
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button type="submit" class="btn">Sign Up</button>
+          <a class="btn ghost" href="calculator.html">Skip & Calculate</a>
+        </div>
+
+        <div id="signupMessage" class="error" style="display:none"></div>
+      </form>
+    </main>
+
+    <div class="phone-foot">Empowering the Nation — Sign up</div>
+  </div>
+
+  <script>
+    // simple client-side validation for signup page
+    (function(){
+      const form = document.getElementById('signupForm');
+      const msg = document.getElementById('signupMessage');
+
+      function validatePhone(phone){
+        return /^\+?[0-9\s\-]{7,20}$/.test(phone);
+      }
+      function validateEmail(email){
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      }
+
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        msg.style.display = 'none';
+        msg.textContent = '';
+
+        const full = document.getElementById('fullname').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const pwd = document.getElementById('password').value;
+        const conf = document.getElementById('confirm').value;
+
+        const errors = [];
+        if(full.length < 2) errors.push('Please enter your full name.');
+        if(!validateEmail(email)) errors.push('Please enter a valid email.');
+        if(!validatePhone(phone)) errors.push('Please enter a valid phone number.');
+        if(pwd.length < 6) errors.push('Password must be at least 6 characters.');
+        if(pwd !== conf) errors.push('Passwords do not match.');
+
+        if(errors.length){
+          msg.style.display = 'block';
+          msg.innerHTML = errors.map(e => '- ' + e).join('<br>');
+          return;
+        }
+
+        // Demo success: show a friendly message. Replace this with actual sign-up POST in production.
+        msg.style.display = 'block';
+        msg.style.color = 'green';
+        msg.innerHTML = 'Thank you! Your account has been created (demo). We will contact you soon.';
+        form.reset();
+      });
+    })();
+  </script>
+</body>
+</html>

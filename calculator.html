@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculator — Empowering the Nation</title>
+  <link rel="stylesheet" href="styles.css" >
+</head>
+<body>
+  <header class="header"><div class="container header-inner"><div style="display:flex;align-items:center;gap:12px"><div class="logo-placeholder">Logo</div><div><div style="font-weight:800">Empowering the Nation</div></div></div>
+    <nav style="margin-left:auto"><div class="nav-list"><a href="index.html">Home</a><a href="six-months.html">6-months</a><a href="six-weeks.html">6-weeks</a><a href="signup.html">Sign up</a></div></nav></div>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h2 class="section-title">Calculate Total Fees & Request Contact</h2>
+      <p style="color:var(--muted)">Select courses and enter contact details. Discounts: 2 courses = 5%, 3 = 10%, &gt;3 = 15%. VAT 15% applied after discount.</p>
+
+      <form id="calcForm" style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px">
+        <div style="flex:1;min-width:320px">
+          <div id="courseList" class="calc course-list">
+            <!-- checkboxes inserted by JS -->
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <input id="cName" type="text" placeholder="Full name" style="padding:8px;border-radius:8px;border:1px solid #ddd;flex:1" />
+            <input id="cPhone" type="tel" placeholder="Phone" style="padding:8px;border-radius:8px;border:1px solid #ddd;flex:1;min-width:180px" />
+            <input id="cEmail" type="email" placeholder="Email" style="padding:8px;border-radius:8px;border:1px solid #ddd;flex:1;min-width:220px" />
+          </div>
+
+          <div style="margin-top:12px"><button type="button" class="btn" onclick="calculateFees()">Calculate</button>
+            <button type="button" class="btn secondary" onclick="submitRequest()">Request Callback</button>
+          </div>
+        </div>
+
+        <div style="width:320px;min-width:280px">
+          <div class="summary">
+            <p><strong>Selected courses</strong></p>
+            <div id="selectedList" style="min-height:30px;color:var(--muted)">none</div>
+            <hr style="border:none;border-top:1px solid #eee;margin:8px 0" />
+            <p><strong>Subtotal:</strong> R<span id="subtotal">0.00</span></p>
+            <p><strong>Discount:</strong> -R<span id="discount">0.00</span> (<span id="discountRate">0%</span>)</p>
+            <p><strong>VAT (15%):</strong> R<span id="vat">0.00</span></p>
+            <p style="font-size:18px;margin-top:8px"><strong>Total quoted fee:</strong> R<span id="total">0.00</span></p>
+            <p style="font-size:12px;color:var(--muted);margin-top:8px">This is a quoted fee only. A consultant will contact you to confirm booking and provide a formal invoice.</p>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    // course data must match the other pages
+    const courses = [
+      {id:'first-aid', title:'First Aid', fee:1500},
+      {id:'sewing', title:'Sewing', fee:1500},
+      {id:'landscaping', title:'Landscaping', fee:1500},
+      {id:'life-skills', title:'Life Skills', fee:1500},
+      {id:'child-minding', title:'Child Minding', fee:750},
+      {id:'cooking', title:'Cooking', fee:750},
+      {id:'garden-maintenance', title:'Garden Maintenance', fee:750}
+    ];
+
+    const courseList = document.getElementById('courseList');
+    courses.forEach(c=>{
+      const label = document.createElement('label');
+      label.className = 'course-checkbox';
+      label.innerHTML = `<input type="checkbox" name="course" value="${c.id}" data-fee="${c.fee}" /> <span>${c.title} — R${c.fee.toFixed(2)}</span>`;
+      courseList.appendChild(label);
+    });
+
+    function money(n){ return Number(n).toFixed(2); }
+
+    function calculateFees(){
+      const checked = Array.from(document.querySelectorAll('input[name="course"]:checked'));
+      const selected = checked.map(c => courses.find(x=>x.id===c.value));
+      const subtotal = selected.reduce((s,c)=>s + Number(c.fee), 0);
+      const count = selected.length;
+      let discountRate = 0;
+      if(count===2) discountRate = 0.05;
+      if(count===3) discountRate = 0.10;
+      if(count>3) discountRate = 0.15;
+      const discount = subtotal * discountRate;
+      const afterDiscount = subtotal - discount;
+      const vat = afterDiscount * 0.15;
+      const total = afterDiscount + vat;
+
+      document.getElementById('subtotal').textContent = money(subtotal);
+      document.getElementById('discount').textContent = money(discount);
+      document.getElementById('discountRate').textContent = `${Math.round(discountRate*100)}%`;
+      document.getElementById('vat').textContent = money(vat);
+      document.getElementById('total').textContent = money(total);
+
+      const selList = document.getElementById('selectedList');
+      selList.innerHTML = selected.length ? selected.map(s=>`<div>${s.title} — R${money(s.fee)}</div>`).join('') : 'none';
+    }
+
+    function submitRequest(){
+      // require sign up (optional)
+      const user = JSON.parse(localStorage.getItem('etn_user')||'null');
+      if(!user){
+        alert('Please sign up first (sign up link at top) so we can contact you.');
+        window.location.href = 'signup.html';
+        return;
+      }
+      const name = document.getElementById('cName').value.trim();
+      const phone = document.getElementById('cPhone').value.trim();
+      const email = document.getElementById('cEmail').value.trim();
+      const checked = Array.from(document.querySelectorAll('input[name="course"]:checked'));
+      if(!name || !phone || !email){ alert('Please fill contact details'); return; }
+      if(checked.length===0){ alert('Select at least one course'); return; }
+      const selected = checked.map(c => courses.find(x=>x.id===c.value));
+      const req = {name,phone,email,courses:selected.map(s=>s.title),timestamp:new Date().toISOString()};
+      alert('Request sent. A consultant will contact you shortly.\n\n' + JSON.stringify(req, null, 2));
+      // optionally store request in localStorage
+      const prev = JSON.parse(localStorage.getItem('etn_requests')||'[]');
+      prev.push(req);
+      localStorage.setItem('etn_requests', JSON.stringify(prev));
+      // reset checkboxes
+      document.querySelectorAll('input[name="course"]').forEach(i=>i.checked=false);
+      calculateFees();
+    }
+
+    // pre-fill contact fields if user signed up
+    const user = JSON.parse(localStorage.getItem('etn_user')||'null');
+    if(user){
+      document.getElementById('cName').value = user.name;
+      document.getElementById('cPhone').value = user.phone;
+      document.getElementById('cEmail').value = user.email;
+    }
+  </script>
+</body>
+</html>
